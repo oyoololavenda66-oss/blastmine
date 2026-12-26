@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BlastMine: learn mine blasting safely</title>
+<meta name="claude:search" content="BlastMine is a mine blasting awareness course. It has theory notes, narrated animated lessons with captions, and rotatable 3D diagrams of blasthole patterns.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="BlastMine: free mining blasting lessons for learners, with theory, narrated animations and 3D blasthole patterns.">
+<meta name="theme-color" content="#f2b705"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#eef0ee;--card:#fff;--ink:#1d2628;--hi:#f2b705;--line:#b9c1bf;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#182022;--card:#232e31;--ink:#e9eeec;--line:#46565a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#182022;--card:#232e31;--ink:#e9eeec;--line:#46565a}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:12px}
+h1{margin:0;font-size:1.8rem;border-bottom:8px solid var(--hi)}
+nav{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+button{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+button[aria-pressed=true]{background:var(--hi);color:#1d2628}
+details{background:var(--card);padding:10px 12px;margin:6px 0;border-left:4px solid var(--hi)}summary{font-weight:700}
+canvas{width:100%;background:var(--card);touch-action:none}
+#cap{min-height:4.6em;background:var(--card);padding:10px}
+</style></head><body><main>
+<h1 style="display:flex;gap:10px;align-items:center;padding-bottom:8px"><img src="icon-192.png" alt="" width="48" height="48" style="border-radius:12px">BlastMine</h1>
+<p>Awareness training only. Real blasting is done by licensed blasters following the law and an approved design.</p>
+<nav id="tabs"></nav>
+<section id="t0"></section>
+<section id="t1" hidden><nav id="les"></nav><canvas id="v" width="640" height="360"></canvas><p id="cap" aria-live="polite">Choose a lesson, then press Play.</p><button id="play">Play</button> <button id="stop">Stop</button></section>
+<section id="t2" hidden><nav id="pat"></nav><canvas id="d" width="640" height="460"></canvas><p id="info"></p><p>Drag the diagram sideways to rotate it. Numbers show firing order. Not to scale.</p></section>
+</main><script>
+const $=i=>document.getElementById(i);
+const theory=[["1. Introduction to blasting", ["Blasting is the controlled use of explosives to break rock that is too hard to dig with machines. It is used in open-pit mines, underground mines, quarries and road construction.", "The aim is not to make the biggest bang. A good blast breaks rock into pieces that loaders and crushers can handle, keeps people safe and causes as little damage as possible outside the planned area."]], ["2. Words every learner should know", ["A blasthole is a hole drilled to hold explosive. A bench is a step of rock being mined. The free face is an open side that broken rock can move towards.", "Burden is the distance from a hole to the free face. Spacing is the distance between neighbouring holes in a row. Subdrill is the extra depth below the planned floor. Stemming is inert material packed at the top of a hole. The muckpile is the heap of broken rock."]], ["3. How a blast breaks rock", ["The explosive changes almost instantly into very hot gas at high pressure. First, a shock wave travels into the rock and starts small cracks.", "Next, the gas pushes into those cracks and widens them. Finally, the loosened rock moves towards the free face and falls. Without somewhere to move, rock breaks poorly and more energy goes into shaking the ground."]], ["4. Understanding the rock", ["No two sites are the same. Hard, solid rock behaves differently from soft or heavily jointed rock. Joints and faults can let gas escape early.", "Water and hidden cavities also matter. Engineers study these before designing a blast, and drillers report anything unexpected."]], ["5. Stages of a blast", ["Planning: a competent engineer prepares the design. Drilling: holes are surveyed and drilled to that design. Charging and stemming: only licensed blasters do this.", "Clearing: people leave the exclusion zone, guards close access and warnings sound. Firing: the blaster in charge fires. Inspection: after fumes and dust clear, the area is checked before the all-clear."]], ["6. Delays and firing order", ["Holes are fired a fraction of a second apart. Each one creates room for the next to move into.", "A good order controls where the muckpile goes and reduces vibration. A wrong order can trap rock, throw it in unexpected directions or damage the wall."]], ["7. Measurements and effects", ["Distances are measured in metres and hole diameter in millimetres. Ground vibration is measured as peak particle velocity in mm/s, and air blast in decibels (dB).", "Teams also record fragment size, how far the rock moved and any damage. Legal limits differ between countries and sites."]], ["8. Effects of too much explosive", ["Overuse can cause flyrock, which can kill people far from the face. It can also crack buildings, weaken mine walls and produce loud air blast.", "It creates more dust, fumes and very fine material, and it wastes money."]], ["9. Common mistakes", ["Poor drilling accuracy puts energy in the wrong place. Too large a burden leaves boulders and increases vibration, while too small a burden can cause flyrock.", "Other mistakes are poor stemming, a wrong delay order, ignoring water or cavities, weak guarding and returning too early."]], ["10. Safety and misfires", ["A misfire is a charge that did not fire as planned. Never approach, touch or pull at anything suspicious.", "Move away, keep others out and tell the blaster in charge. Anyone on site can and should stop work to report a danger."]], ["Check your understanding", ["1. Why does a blast need a free face? 2. What is the difference between burden and spacing? 3. Name two effects of too much explosive. 4. What should you do if you suspect a misfire?"]]];
+$('t0').innerHTML=theory.map((t,i)=>`<details${i?'':' open'}><summary>${t[0]}</summary>${t[1].map(p=>`<p>${p}</p>`).join('')}</details>`).join('');
+const lessons={
+'Rock breakage':['A charged hole sits behind an open face of rock.','On firing, a shock wave spreads out and starts cracks.','Hot gas widens the cracks and pushes the rock forward.','The broken rock settles into a muckpile.'],
+'Measurements':['Burden is the distance from the hole to the free face.','Bench height is measured from the top to the floor.','Stemming fills the top of the hole and holds energy in.','Ground vibration and air blast are monitored at nearby buildings.'],
+'Safety':['Before firing, everyone leaves the exclusion zone.','Guards close the roads and sirens sound.','Only the authorised blaster fires the shot.','Wait for the all clear. Never approach a misfire.']};
+let cur='Rock breakage',step=0,run=0,t0=0;
+const c=$('v').getContext('2d');
+function txt(x,s,a,b,col){x.fillStyle=col||getComputedStyle(document.body).color;x.font='20px system-ui';x.fillText(s,a,b)}
+function scene(p){c.clearRect(0,0,640,360);
+ const move=cur=='Rock breakage'&&step>1?(step==2?p*90:90):0;
+ c.fillStyle='#7d8582';c.fillRect(0,100,330,220);
+ if(step==3&&cur=='Rock breakage'){for(let i=0;i<60;i++)c.fillRect(330+(i*37)%210,315-(i*13)%(90-((i*37)%210)/3),22,16)}
+ else c.fillRect(330+move,100,90,220);
+ c.fillStyle='#4d5654';c.fillRect(0,320,640,40);
+ c.fillStyle='#d9b36c';c.fillRect(322,100,16,60);c.fillStyle='#c2410c';c.fillRect(322,160,16,160);
+ txt(c,'Stemming',220,135,'#fff');txt(c,'Charge',235,250,'#fff');
+ c.strokeStyle='#f2b705';c.lineWidth=3;
+ if(cur=='Rock breakage'&&step==1)for(let i=0;i<10;i++){const a=i*.63,r=20+p*90;c.beginPath();c.moveTo(330,240);c.lineTo(330+Math.cos(a)*r,240+Math.sin(a)*r*.7);c.stroke()}
+ if(cur=='Measurements'){const l=[[330,70,420,70,'Burden'],[450,100,450,320,'Bench height'],[310,100,310,160,'Stemming'],[420,200,590,200,'Vibration and air blast']][step];c.beginPath();c.moveTo(l[0],l[1]);c.lineTo(l[2],l[3]);c.stroke();txt(c,l[4],Math.min(l[2],410),l[1]-10)}
+ if(cur=='Safety'){txt(c,['Clear the zone','Roads closed, siren','Authorised blaster only','Stay out until all clear'][step],200,50);c.fillStyle='#f2b705';const x=step==0?420+p*180:600;c.beginPath();c.arc(x,285,12,0,7);c.fill();c.fillRect(x-7,297,14,23)}}
+function say(){const s=lessons[cur][step];$('cap').textContent=s;t0=performance.now();const id=run,begin=t0;let done=!window.speechSynthesis;
+ if(!done){const u=new SpeechSynthesisUtterance(s);u.onend=u.onerror=()=>done=true;speechSynthesis.speak(u)}
+ (function f(n){if(id!=run)return;const e=n-begin;scene(Math.max(0,Math.min(1,e/3000)));
+ if(e>4000&&(done||e>12000)){if(step<3){step++;say()}}else requestAnimationFrame(f)})(begin)}
+function stop(){run++;window.speechSynthesis&&speechSynthesis.cancel()}
+$('play').onclick=()=>{stop();step=0;say()};$('stop').onclick=stop;
+function buttons(el,names,fn){names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i==0);b.onclick=()=>{[...el.children].forEach(k=>k.setAttribute('aria-pressed',k==b));fn(n,i)};el.append(b)})}
+buttons($('tabs'),['Theory','Video lessons','3D patterns'],(n,i)=>{stop();[0,1,2].forEach(k=>$('t'+k).hidden=k!=i);draw()});
+buttons($('les'),Object.keys(lessons),n=>{stop();cur=n;step=0;scene(0);$('cap').textContent='Press Play.'});
+let pat='Square',ang=.6,last=null;
+const notes={Square:'Holes line up in rows and columns. It is easy to mark out, but leaves more unbroken zones between holes.',Staggered:'Each row is offset by half a spacing, which spreads energy more evenly.','V firing':'A staggered layout fired from the centre outwards in a V shape, drawing rock into a central muckpile.'};
+function draw(){const x=$('d').getContext('2d');x.clearRect(0,0,640,460);
+ const P=(a,b,z)=>{const X=a*Math.cos(ang)-b*Math.sin(ang),Y=a*Math.sin(ang)+b*Math.cos(ang);return[320+X,200+Y*.5-z]};
+ const line=(a,b,col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(...P(...a));x.lineTo(...P(...b));x.stroke()};
+ const C=[[-210,-130],[210,-130],[210,130],[-210,130]];
+ C.forEach((p,i)=>{const q=C[(i+1)%4];line([...p,0],[...q,0],'#8a9491',3);line([...p,-120],[...q,-120],'#8a9491',2);line([...p,0],[...p,-120],'#8a9491',2)});
+ line([-210,130,0],[210,130,0],'#f2b705',6);
+ for(let r=0;r<3;r++)for(let k=0;k<5;k++){const a=-150+k*70+(pat!='Square'&&r%2?35:0),b=60-r*70;
+  line([a,b,0],[a,b,-40],'#d9b36c',7);line([a,b,-40],[a,b,-130],'#c2410c',7);
+  const n=pat=='V firing'?Math.abs(k-2)+r+1:r+1,q=P(a,b,8);txt(x,n,q[0]-5,q[1])}
+ const f=P(0,165,0);txt(x,'Free face',f[0]-45,f[1]);$('info').textContent=notes[pat]}
+buttons($('pat'),Object.keys(notes),n=>{pat=n;draw()});
+const d=$('d');d.onpointerdown=e=>{last=e.clientX;d.setPointerCapture(e.pointerId)};d.onpointermove=e=>{if(last!=null){ang+=(e.clientX-last)/150;last=e.clientX;draw()}};d.onpointerup=d.onpointercancel=()=>last=null;
+scene(0);draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
